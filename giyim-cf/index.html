@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Giyim Stüdyosu</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAF7;--text:#2A2A2A;--muted:#6B6B6B;--border:#E2E2DC;--accent:#2A2A2A;--al:#F0EFE9;--r:12px;--max:820px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+#ls{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
+#ls h1{font-family:Georgia,serif;font-size:clamp(22px,5vw,36px);font-weight:normal;text-align:center}
+#ls p{color:var(--muted);font-size:14px;text-align:center}
+.lo{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.lb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 28px;border:2px solid var(--border);border-radius:var(--r);background:#fff;cursor:pointer;transition:all .2s;min-width:130px}
+.lb:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.lf{font-size:36px;line-height:1}.ll{font-size:15px;font-weight:600}.ls2{font-size:11px;color:var(--muted)}
+#app{display:none}#app.v{display:block}
+header{border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100}
+.ht{text-align:center;flex:1}
+.ht h1{font-family:Georgia,serif;font-size:clamp(16px,3.5vw,22px);font-weight:normal}
+.ht p{color:var(--muted);font-size:12px;margin-top:1px}
+.lsb{background:none;border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .2s}
+.lsb:hover{border-color:var(--accent);color:var(--text)}
+main{max-width:var(--max);margin:0 auto;padding:24px 16px 80px}
+#sbar{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;margin-bottom:20px;display:none}
+#sbar.v{display:block}
+.sb-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sb-av{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--border);flex-shrink:0}
+.sb-nfo{flex:1;min-width:0}
+.sb-nfo strong{font-size:12px;display:block}
+.sb-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.sb-tag{font-size:10px;padding:2px 7px;border-radius:999px;background:var(--al);border:1px solid var(--border);color:var(--muted)}
+.sb-rst{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:none;padding:0;white-space:nowrap}
+.steps{display:flex;align-items:flex-start;justify-content:center;margin-bottom:32px}
+.si{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;max-width:140px;position:relative}
+.si:not(:last-child)::after{content:"";position:absolute;top:14px;left:calc(50% + 15px);width:calc(100% - 30px);height:1px;background:var(--border);transition:background .3s}
+.si.done:not(:last-child)::after{background:var(--accent)}
+.sbb{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--bg);color:var(--muted);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:1}
+.si.active .sbb,.si.done .sbb{border-color:var(--accent);background:var(--accent);color:#fff}
+.si.done .sbb::before{content:"✓"}.si.done .sbb span{display:none}
+.sl{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.si.active .sl{color:var(--text);font-weight:600}
+.panel{display:none}.panel.active{display:block}
+.pt{font-family:Georgia,serif;font-size:20px;font-weight:normal;margin-bottom:6px}
+.pd{color:var(--muted);font-size:13px;margin-bottom:22px}
+.fr{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.fb{padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s}
+.fb.active,.fb:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:24px}
+@media(max-width:480px){.cg-grid{grid-template-columns:repeat(2,1fr)}}
+.cc{border:2px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s;background:#fff;position:relative}
+.cc:hover{transform:translateY(-2px);border-color:#bbb;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.cc.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(42,42,42,.1)}
+.cc img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block}
+.cc-wrap{position:relative}
+.cc-look{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.6);color:#fff;font-size:9px;padding:2px 6px;border-radius:999px;backdrop-filter:blur(4px)}
+.cc-chk{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;z-index:2}
+.cc.sel .cc-chk{display:flex}
+.cc-name{padding:7px 8px 8px;font-size:12px;font-weight:500;text-align:center;border-top:1px solid var(--border);background:#fff}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-bottom:24px}
+@media(max-width:480px){.bd-grid{grid-template-columns:repeat(2,1fr)}}
+.bc{border:2px solid var(--border);border-radius:var(--r);padding:14px 12px 12px;cursor:pointer;transition:all .2s;background:#fff;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.bc:hover{border-color:#bbb;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.bc.sel{border-color:var(--accent);background:var(--al);box-shadow:0 0 0 3px rgba(42,42,42,.1)}
+.bc-icon{font-size:30px;line-height:1}.bc-label{font-size:13px;font-weight:600}.bc-desc{font-size:10px;color:var(--muted)}
+.bc-chk{position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center}
+.bc.sel .bc-chk{display:flex}
+.sel-preview{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--r);margin-bottom:20px}
+.sel-preview img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--border);flex-shrink:0}
+.sel-preview-info{flex:1;min-width:0}
+.sel-preview-info strong{font-size:13px;display:block}.sel-preview-info span{font-size:11px;color:var(--muted)}
+.sel-preview .el{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:none;padding:0}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:520px){.cfg{grid-template-columns:1fr}}
+.cgg{display:flex;flex-direction:column;gap:4px}.cgg.full{grid-column:1/-1}
+.cl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+select,input[type=text],.ta{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r);background:#fff;font-size:13px;color:var(--text);font-family:inherit;transition:border-color .2s;appearance:none}
+select:focus,input[type=text]:focus,.ta:focus{outline:none;border-color:var(--accent)}
+.ta{resize:vertical;min-height:78px;line-height:1.5}.ta::placeholder{color:var(--muted)}
+.uz-wrap{margin-bottom:14px}
+.uz-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ucb{display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-size:10px;font-weight:600;min-width:18px;height:18px;border-radius:999px;padding:0 4px}
+.uz{border:2px dashed var(--border);border-radius:var(--r);padding:22px 16px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative}
+.uz:hover,.uz.do{border-color:var(--accent);background:var(--al)}
+.uz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ui2{font-size:28px;margin-bottom:5px}.uz h4{font-size:13px;font-weight:500;margin-bottom:2px}.uz p{color:var(--muted);font-size:11px}
+.uis{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.uitem{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:#fff;display:flex;align-items:center}
+.uth{width:54px;height:54px;object-fit:cover;flex-shrink:0;display:block}
+.uinf{flex:1;padding:7px 11px;min-width:0}
+.uname{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.umeta{font-size:10px;color:var(--muted);margin-top:1px}
+.urm{background:none;border:none;padding:12px;cursor:pointer;color:var(--muted);font-size:15px;flex-shrink:0}.urm:hover{color:#c00}
+.amb{display:flex;align-items:center;gap:6px;padding:7px 13px;border:1px dashed var(--border);border-radius:var(--r);background:none;cursor:pointer;font-size:12px;color:var(--muted);transition:all .2s;margin-top:6px;width:100%;justify-content:center}
+.amb:hover{border-color:var(--accent);color:var(--text)}
+hr.dv{border:none;border-top:1px solid var(--border);margin:14px 0}
+.qty{display:flex;align-items:center;gap:8px}
+.qb{width:28px;height:28px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.qb:hover{border-color:var(--accent)}.qv{font-size:14px;font-weight:600;min-width:20px;text-align:center}
+.ps{display:none;text-align:center;padding:52px 20px}.ps.v{display:block}
+.sp{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ps h3{font-family:Georgia,serif;font-size:18px;font-weight:normal;margin-bottom:5px}.ps p{color:var(--muted);font-size:13px}
+.pss{margin-top:20px;display:flex;flex-direction:column;gap:8px;max-width:230px;margin-left:auto;margin-right:auto}
+.pst{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);text-align:left}
+.psd{width:7px;height:7px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .4s}
+.pst.active .psd{background:var(--accent);animation:pulse 1s ease-in-out infinite}
+.pst.done .psd{background:var(--accent);animation:none}
+.pst.active{color:var(--text);font-weight:500}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.eb{border:1px solid #f5c2c2;background:#fff5f5;border-radius:var(--r);padding:12px 15px;margin-bottom:14px;font-size:13px;color:#a00;display:none;line-height:1.6}.eb.v{display:block}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.rc{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:#fff;position:relative}
+.rc img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.rl{padding:7px 11px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--border)}
+.rc.hl{border-color:var(--accent);border-width:2px}.rc.hl .rl{background:var(--accent);color:#fff}
+.rc .dl{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);text-decoration:none;border:none}
+.rbox{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px}
+.rbox-t{font-size:13px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.badge{font-size:9px;padding:2px 6px;border-radius:999px;background:#2A2A2A;color:#fff}
+.rbox-d{font-size:12px;color:var(--muted);margin-bottom:10px}
+.hg{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.hi{border:1px solid var(--border);border-radius:var(--r);background:#fff;padding:9px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .2s}
+.hi:hover{border-color:var(--accent);background:var(--al)}
+.hth{width:42px;height:42px;border-radius:7px;object-fit:cover;flex-shrink:0}
+.hin{flex:1;min-width:0}.hin strong{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hin span{font-size:10px;color:var(--muted)}
+.hbg{font-size:10px;padding:2px 7px;border-radius:999px;background:var(--al);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;border:none;text-decoration:none}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:#111}
+.btn-p:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.btn-o{background:transparent;color:var(--text);border:2px solid var(--border)}.btn-o:hover{border-color:var(--accent)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.ar{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.ar .btn{flex:1;min-width:110px}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:7px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:9px 16px;border-radius:var(--r);font-size:12px;transition:transform .3s;z-index:9999;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="ls">
+  <h1>AI Giyim Stüdyosu</h1>
+  <p>Dil seçin · Choose language</p>
+  <div class="lo">
+    <button class="lb" onclick="chooseLang('tr')"><span class="lf">🇹🇷</span><span class="ll">Türkçe</span><span class="ls2">Devam et</span></button>
+    <button class="lb" onclick="chooseLang('en')"><span class="lf">🇬🇧</span><span class="ll">English</span><span class="ls2">Continue</span></button>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div style="width:70px"></div>
+    <div class="ht"><h1 data-i="appTitle">AI Giyim Stüdyosu</h1><p data-i="appSub">Karakter · Beden · Kıyafet</p></div>
+    <button class="lsb" id="lsb" onclick="switchLang()">🌐 EN</button>
+  </header>
+  <main>
+    <div id="sbar"><div class="sb-in">
+      <img class="sb-av" id="sb-img" src="" alt=""/>
+      <div class="sb-nfo"><strong id="sb-name">—</strong><div class="sb-tags" id="sb-tags"></div></div>
+      <button class="sb-rst" onclick="resetSession()" data-i="btnReset">Sıfırla</button>
+    </div></div>
+    <nav class="steps">
+      <div class="si active" id="si-1"><div class="sbb"><span>1</span></div><div class="sl" data-i="s1">Karakter</div></div>
+      <div class="si" id="si-2"><div class="sbb"><span>2</span></div><div class="sl" data-i="s2">Beden</div></div>
+      <div class="si" id="si-3"><div class="sbb"><span>3</span></div><div class="sl" data-i="s3">Kıyafet</div></div>
+      <div class="si" id="si-4"><div class="sbb"><span>4</span></div><div class="sl" data-i="s4">Sonuç</div></div>
+    </nav>
+
+    <section class="panel active" id="p1">
+      <h2 class="pt" data-i="p1t">Karakter seç</h2>
+      <p class="pd" data-i="p1d">Saç rengi ve görünüşe göre modelini seç.</p>
+      <div class="fr" id="fr1">
+        <button class="fb active" data-f="all" data-i-f="fAll">Tümü</button>
+        <button class="fb" data-f="kadin" data-i-f="fW">Kadın</button>
+        <button class="fb" data-f="erkek" data-i-f="fM">Erkek</button>
+      </div>
+      <div class="cg-grid" id="char-grid"></div>
+      <div class="ar"><button class="btn btn-p" id="bs2" disabled data-i="btnNext">Devam Et →</button></div>
+    </section>
+
+    <section class="panel" id="p2">
+      <div class="sel-preview"><img id="prev-char-img" src="" alt=""/><div class="sel-preview-info"><strong id="prev-char-name">—</strong><span id="prev-char-look">—</span></div><button class="el" onclick="goTo(1)" data-i="btnChange">Değiştir</button></div>
+      <h2 class="pt" data-i="p2t">Beden tipi seç</h2>
+      <p class="pd" data-i="p2d">Kıyafetin nasıl duracağını belirler.</p>
+      <div class="bd-grid" id="beden-grid"></div>
+      <div class="ar">
+        <button class="btn btn-o" onclick="goTo(1)" data-i="btnBack">← Geri</button>
+        <button class="btn btn-p" id="bs3" disabled data-i="btnNext">Devam Et →</button>
+      </div>
+    </section>
+
+    <section class="panel" id="p3">
+      <div class="sel-preview"><img id="prev-full-img" src="" alt=""/><div class="sel-preview-info"><strong id="prev-full-name">—</strong><span id="prev-full-beden">—</span></div><button class="el" onclick="goTo(1)" data-i="btnChange">Değiştir</button></div>
+      <h2 class="pt" data-i="p3t">Kıyafet ve Sahne</h2>
+      <p class="pd" data-i="p3d">Kıyafet görselini yükle, sahneyi ayarla.</p>
+      <div class="uz-wrap">
+        <div class="uz-label"><span>🖼️</span><span data-i="uzLabel">Kıyafet Görseli</span><span class="ucb" id="cnt-g" style="display:none">0</span></div>
+        <div class="uz" id="zone-g"><input type="file" id="fg" accept="image/png,image/jpeg,image/webp" multiple/><div class="ui2">📂</div><h4 data-i="uzT">Sürükle veya tıkla</h4><p data-i="uzP">PNG, JPG, WEBP · Birden fazla eklenebilir</p></div>
+        <div class="uis" id="items-g"></div>
+        <button class="amb" id="amb-g" style="display:none" onclick="document.getElementById('fg').click()"><span>＋</span><span data-i="addMore">Başka görsel ekle</span></button>
+      </div>
+      <div style="margin-bottom:14px">
+        <div class="cl" style="margin-bottom:6px" data-i="lKiyafetTip">Kıyafet Tipi</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="garment-type-row">
+          <button class="fb active" data-gt="upper_body" data-i-f="gtTop">Üst</button>
+          <button class="fb" data-gt="lower_body" data-i-f="gtBot">Alt</button>
+          <button class="fb" data-gt="dresses" data-i-f="gtDress">Elbise / Tulum</button>
+        </div>
+      </div>
+      <hr class="dv">
+      <div class="cfg">
+        <div class="cgg"><div class="cl" data-i="lMekan">Mekan</div><select id="sel-mekan" data-type="mekan"></select><input type="text" id="custom-mekan" style="display:none;margin-top:6px" data-i-ph="phMekan"/></div>
+        <div class="cgg"><div class="cl" data-i="lPoz">Poz</div><select id="sel-poz" data-type="poz"></select></div>
+        <div class="cgg"><div class="cl" data-i="lSac">Saç</div><select id="sel-sac" data-type="sac"></select></div>
+        <div class="cgg"><div class="cl" data-i="lMakyaj">Makyaj</div><select id="sel-makyaj" data-type="makyaj"></select></div>
+        <div class="cgg"><div class="cl" data-i="lIsik">Işık</div><select id="sel-isik" data-type="isik"></select></div>
+        <div class="cgg"><div class="cl" data-i="lAspect">Boyut</div>
+          <select id="sel-aspect">
+            <option value="3:4" data-i-o="asp34">3:4 Dikey</option>
+            <option value="9:16" data-i-o="asp916">9:16 Uzun</option>
+            <option value="1:1" data-i-o="asp11">1:1 Kare</option>
+            <option value="4:3" data-i-o="asp43">4:3 Yatay</option>
+            <option value="16:9" data-i-o="asp169">16:9 Geniş</option>
+          </select>
+        </div>
+        <div class="cgg"><div class="cl" data-i="lAdet">Adet</div>
+          <div class="qty"><button class="qb" onclick="changeQty(-1)">−</button><span class="qv" id="qv">1</span><button class="qb" onclick="changeQty(1)">+</button><span style="font-size:10px;color:var(--muted)">(maks 4)</span></div>
+        </div>
+        <div class="cgg full"><div class="cl" data-i="lPrompt">Ek Prompt <span style="font-size:9px;font-weight:400;text-transform:none;color:var(--muted)" data-i="lPromptSub">(isteğe bağlı)</span></div>
+          <textarea class="ta" id="extra-prompt" data-i-ph="phPrompt"></textarea>
+        </div>
+      </div>
+      <div class="ar">
+        <button class="btn btn-o" onclick="goTo(2)" data-i="btnBack">← Geri</button>
+        <button class="btn btn-p" id="bs4" disabled data-i="btnGen">Üret →</button>
+      </div>
+      <p class="note" data-i="p3note">Görseller güvenli şekilde işlenir</p>
+    </section>
+
+    <section class="panel" id="p4">
+      <div class="ps" id="proc">
+        <div class="sp"></div>
+        <h3 data-i="procT">Görsel üretiliyor…</h3>
+        <p data-i="procS">Görsel hazırlanıyor, lütfen bekleyin…</p>
+        <div class="pss">
+          <div class="pst" id="ps1"><div class="psd"></div><span data-i="ps1">Görsel yükleniyor</span></div>
+          <div class="pst" id="ps2"><div class="psd"></div><span data-i="ps2">İstek gönderiliyor</span></div>
+          <div class="pst" id="ps3"><div class="psd"></div><span data-i="ps3">AI işliyor</span></div>
+          <div class="pst" id="ps4"><div class="psd"></div><span data-i="ps4">Sonuç hazırlanıyor</span></div>
+        </div>
+      </div>
+      <div class="eb" id="err"></div>
+      <div id="res" style="display:none">
+        <h2 class="pt" data-i="resT">Sonuçlar</h2>
+        <p class="pd" data-i="resD">↓ ile indir.</p>
+        <div class="rg" id="rg"></div>
+        <div class="rbox">
+          <div class="rbox-t"><span data-i="reuseT">Aynı Karakter + Sahne ile Tekrar</span><span class="badge">YENİ</span></div>
+          <div class="rbox-d" data-i="reuseD">Sadece kıyafeti değiştir, geri her şey korunur.</div>
+          <button class="btn btn-p btn-sm" onclick="reuseSession()" data-i="btnReuse">Kıyafeti Değiştir →</button>
+        </div>
+        <div id="hist-sec" style="display:none">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px" data-i="histT">Bu Oturumdaki Üretimler</div>
+          <div class="hg" id="hist-list"></div>
+        </div>
+        <div class="ar">
+          <button class="btn btn-o" onclick="resetSession()" data-i="btnNew">Yeni Oturum</button>
+          <button class="btn btn-p" onclick="downloadAll()" data-i="btnDL">Tümünü İndir</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ══ SEÇENEK VERİSİ — label_tr: arayüzde gösterilir, prompt_en: AI'ya gönderilir ══ */
+const OPTIONS = {
+  mekan:[
+    {v:"oturma", tr:"Oturma Odası", en:"Modern luxury living room, oversized cream sofa, textured blankets, warm wooden floor, floor-to-ceiling windows, soft morning daylight entering from the side"},
+    {v:"salon",  tr:"Salon / Açık Mutfak", en:"Open plan living and kitchen, Scandinavian modern interior, warm tones, natural textures, cozy ambient lighting"},
+    {v:"yatak",  tr:"Yatak Odası", en:"Elegant bedroom, soft morning light filtering through sheer curtains, plush bedding, neutral palette, intimate atmosphere"},
+    {v:"dis",    tr:"Dış Mekan / Bahçe", en:"Lush outdoor garden with dappled warm natural sunlight, soft greenery and flowers in background, open air"},
+    {v:"sokak",  tr:"Sokak / Şehir", en:"Upscale urban European street, golden hour natural daylight, architecture in background, light bokeh"},
+    {v:"studyo", tr:"Beyaz Stüdyo", en:"Clean seamless white studio background, professional soft box lighting, minimalist backdrop"},
+    {v:"yat",    tr:"Lüks Yat", en:"Luxury yacht deck at golden hour, turquoise ocean, premium lifestyle setting"},
+    {v:"otel",   tr:"Otel Odası", en:"Luxurious hotel suite, large window with city view, elegant warm lighting, high-end interior"},
+    {v:"kafe",   tr:"Kafe / Restoran", en:"Upscale artisan cafe, warm amber tones, marble table, soft natural window light"},
+    {v:"custom", tr:"Serbest Yaz →", en:"custom"}
+  ],
+  poz:[
+    {v:"dik",      tr:"Dik Duruyor",          en:"standing straight, relaxed arms at sides, looking directly at camera, confident neutral pose"},
+    {v:"rahat",    tr:"Rahat Duruyor",         en:"relaxed natural standing, slight weight shift to one hip, casual elegant posture"},
+    {v:"oturuyor", tr:"Koltuğa Oturmuş",       en:"seated on sofa with one leg folded beneath, relaxed shoulders, sleepy calm expression, looking softly toward camera"},
+    {v:"koltuk",   tr:"Koltuğa Yaslanmış",     en:"leaning back on couch, one arm resting on armrest, relaxed and confident"},
+    {v:"yuruyor",  tr:"Yürüyor",               en:"mid-stride walking pose, dynamic and natural movement, fluid motion"},
+    {v:"bacak",    tr:"Bacak Çaprazlamış",      en:"standing with legs slightly crossed, one hand in pocket, stylish relaxed pose"},
+    {v:"elbelde",  tr:"El Belde",              en:"hands on hips, confident fashion pose, direct eye contact with camera"},
+    {v:"profil",   tr:"Profil (Yan)",           en:"side profile at 90 degrees, showing silhouette and outfit details elegantly"},
+    {v:"arkadan",  tr:"Arkadan Görünüm",        en:"back view, facing away from camera, showing outfit back detail and hair"},
+    {v:"uzaniyor", tr:"Uzanıyor",               en:"gracefully reclining on sofa, relaxed soft expression, intimate lifestyle pose"}
+  ],
+  sac:[
+    {v:"dogal",      tr:"Doğal / Serbest",    en:"natural flowing hair with effortless movement and realistic strand separation"},
+    {v:"dalgali",    tr:"Dalgalı",            en:"glossy loose waves cascading naturally, voluminous and soft with natural bounce"},
+    {v:"duz",        tr:"Düz ve Parlak",      en:"sleek straight shiny hair, smooth and polished, no flyaways"},
+    {v:"topuz",      tr:"Dağınık Topuz",      en:"messy loose bun with natural flyaways and strand separation, effortlessly casual"},
+    {v:"at_kuyrugu", tr:"At Kuyruğu",         en:"polished high ponytail, sleek and clean"},
+    {v:"orgu",       tr:"Örgü",               en:"stylish braid hairstyle, elegant and detailed"},
+    {v:"kisa",       tr:"Kısa Kesim",         en:"chic short haircut, modern and confident"}
+  ],
+  makyaj:[
+    {v:"dogal",     tr:"Doğal / Minimal",   en:"fresh no-makeup makeup look, subtle blush, hydrated glossy lips, glowing healthy skin with visible pores"},
+    {v:"gunluk",    tr:"Günlük Makyaj",     en:"classic everyday makeup, defined eyes, nude lip, natural foundation"},
+    {v:"smoky",     tr:"Smoky Eye",         en:"sultry smoky eye with matte nude lip, dramatic and polished"},
+    {v:"glam",      tr:"Full Glam",         en:"full glamour makeup, dramatic lashes, bold contour, glossy lip"},
+    {v:"bronz",     tr:"Bronzlu / Yazlık",  en:"bronzed sun-kissed makeup, glowy dewy skin, glossy nude lips, summer glow"},
+    {v:"kirmizi",   tr:"Kırmızı Dudak",     en:"bold red lip with polished minimal eye makeup, classic and powerful"},
+    {v:"makyajsiz", tr:"Makyajsız",         en:"bare fresh skin, no makeup, natural beauty, visible pores and authentic texture"}
+  ],
+  isik:[
+    {v:"dogal",    tr:"Doğal Işık",          en:"natural morning daylight entering from side window, realistic directional shadows, crisp and texture-enhancing, no haze or diffusion"},
+    {v:"altin",    tr:"Altın Saat",          en:"warm golden hour sunlight, strong directional glow, crisp realistic shadows, sparkling highlights on skin"},
+    {v:"sabah",    tr:"Sabah Güneşi",        en:"fresh cool morning sunlight, clean bright exposure, soft depth, gentle start-of-day mood"},
+    {v:"studyo",   tr:"Stüdyo Işığı",        en:"controlled professional studio lighting, soft box diffusion, even illumination with soft shadows"},
+    {v:"dramatik", tr:"Dramatik",            en:"dramatic high-contrast directional lighting, deep moody shadows, cinematic atmosphere"},
+    {v:"neon",     tr:"Neon / Gece",         en:"moody neon-lit environment, colorful ambient glow, night urban aesthetic"}
+  ]
+};
+
+/* ══ i18n ══ */
+const S={
+  tr:{appTitle:"AI Giyim Stüdyosu",appSub:"Karakter · Beden · Kıyafet",langSw:"🌐 EN",
+    s1:"Karakter",s2:"Beden",s3:"Kıyafet",s4:"Sonuç",fAll:"Tümü",fW:"Kadın",fM:"Erkek",
+    p1t:"Karakter seç",p1d:"Saç rengi ve görünüşe göre modelini seç.",
+    p2t:"Beden tipi seç",p2d:"Kıyafetin nasıl duracağını belirler.",
+    p3t:"Kıyafet ve Sahne",p3d:"Kıyafet görselini yükle, sahneyi ayarla.",
+    uzLabel:"Kıyafet Görseli",uzT:"Sürükle veya tıkla",uzP:"PNG, JPG, WEBP · Birden fazla eklenebilir",addMore:"Başka görsel ekle",
+    lMekan:"Mekan",lPoz:"Poz",lSac:"Saç",lMakyaj:"Makyaj",lIsik:"Işık",lAspect:"Boyut",lAdet:"Adet",
+    lKiyafetTip:"Kıyafet Tipi",gtTop:"Üst",gtBot:"Alt",gtDress:"Elbise / Tulum",lPrompt:"Ek Prompt",lPromptSub:"(isteğe bağlı)",phPrompt:"Aksesuar, detay veya ek yön ekle...",phMekan:"Sahneyi detaylı tarif et...",
+    asp34:"3:4 Dikey",asp916:"9:16 Uzun",asp11:"1:1 Kare",asp43:"4:3 Yatay",asp169:"16:9 Geniş",
+    p3note:"Görseller güvenli şekilde işlenir",
+    btnNext:"Devam Et →",btnBack:"← Geri",btnGen:"Üret →",btnChange:"Değiştir",
+    btnReset:"Sıfırla",btnNew:"Yeni Oturum",btnDL:"Tümünü İndir",btnReuse:"Kıyafeti Değiştir →",
+    procT:"Görsel üretiliyor…",procS:"Görsel hazırlanıyor, lütfen bekleyin…",
+    ps1:"Görsel yükleniyor",ps2:"İstek gönderiliyor",ps3:"AI işliyor",ps4:"Sonuç hazırlanıyor",
+    resT:"Sonuçlar",resD:"↓ ile indir.",
+    reuseT:"Aynı Karakter + Sahne ile Tekrar",reuseD:"Sadece kıyafeti değiştir, geri her şey korunur.",
+    histT:"Bu Oturumdaki Üretimler",
+    errNoChar:"Lütfen önce bir karakter seç.",errNoBeden:"Lütfen beden tipi seç.",errNoG:"En az bir kıyafet görseli yükle.",
+    errFile:"Dosya 10 MB sınırını aşıyor.",errType:"PNG, JPG veya WEBP yükle.",errApi:"Üretim sırasında hata oluştu.",
+    lblGarment:"Kıyafet",lblResult:"🎉 Sonuç"},
+  en:{appTitle:"AI Fashion Studio",appSub:"Character · Body · Garment",langSw:"🌐 TR",
+    s1:"Character",s2:"Body",s3:"Garment",s4:"Result",fAll:"All",fW:"Women",fM:"Men",
+    p1t:"Choose a character",p1d:"Pick a model by hair color and look.",
+    p2t:"Choose body type",p2d:"This determines how the garment fits.",
+    p3t:"Garment & Scene",p3d:"Upload garment image and configure the scene.",
+    uzLabel:"Garment Image",uzT:"Drag & drop or click",uzP:"PNG, JPG, WEBP · Multiple images allowed",addMore:"Add another image",
+    lMekan:"Location",lPoz:"Pose",lSac:"Hair",lMakyaj:"Makeup",lIsik:"Lighting",lAspect:"Size",lAdet:"Quantity",
+    lKiyafetTip:"Garment Type",gtTop:"Top",gtBot:"Bottom",gtDress:"Dress / Jumpsuit",lPrompt:"Extra Prompt",lPromptSub:"(optional)",phPrompt:"Add accessories, details or extra directions...",phMekan:"Describe the scene in detail...",
+    asp34:"3:4 Portrait",asp916:"9:16 Tall",asp11:"1:1 Square",asp43:"4:3 Landscape",asp169:"16:9 Wide",
+    p3note:"Images are processed securely",
+    btnNext:"Continue →",btnBack:"← Back",btnGen:"Generate →",btnChange:"Change",
+    btnReset:"Reset",btnNew:"New Session",btnDL:"Download All",btnReuse:"Change Garment →",
+    procT:"Generating image…",procS:"Processing your image, please wait…",
+    ps1:"Uploading image",ps2:"Sending request",ps3:"AI processing",ps4:"Preparing result",
+    resT:"Results",resD:"Click ↓ to download.",
+    reuseT:"Generate Again with Same Character + Scene",reuseD:"Just change the garment — everything else is remembered.",
+    histT:"Generations This Session",
+    errNoChar:"Please select a character first.",errNoBeden:"Please select a body type.",errNoG:"Upload at least one garment image.",
+    errFile:"File exceeds 10 MB.",errType:"Only PNG, JPG or WEBP.",errApi:"An error occurred.",
+    lblGarment:"Garment",lblResult:"🎉 Result"}
+};
+
+const CHARS=[
+  {id:"f1",name:"Sofia",type:"kadin",look:"Sarışın",look_en:"Blonde",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165801_99d64574-7f31-4fb0-8bcb-6be2f45a75f8.png",hair:"long wavy golden blonde hair, bright blue eyes, fair porcelain skin with natural freckles"},
+  {id:"f2",name:"Aylin",type:"kadin",look:"Kumral",look_en:"Brown Hair",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165802_92fa4b30-c80f-4ae4-a502-aecb61066fc1.png",hair:"long straight chestnut brown hair, warm hazel eyes, warm olive skin tone"},
+  {id:"f3",name:"Leila",type:"kadin",look:"Esmer",look_en:"Dark",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165759_1240099f-607a-44db-b704-824c381949b0.png",hair:"long dark espresso hair, deep dark eyes, rich warm tan skin"},
+  {id:"f4",name:"Yuna",type:"kadin",look:"Çekik",look_en:"Asian",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165802_17582a85-bf3b-421e-ab0c-c92da130d694.png",hair:"sleek straight jet black hair, almond-shaped dark eyes, fair smooth skin"},
+  {id:"f5",name:"Mia",type:"kadin",look:"Bakır",look_en:"Auburn",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165800_25b39105-680c-4677-9686-eba310a3bd2b.png",hair:"curly auburn red hair, green eyes, golden skin with natural freckles"},
+  {id:"m1",name:"Emre",type:"erkek",look:"Esmer",look_en:"Dark",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165800_b95d5d6b-8984-432e-94e9-7bb447e8adfe.png",hair:"short dark hair, light stubble, warm olive skin"},
+  {id:"m2",name:"Luca",type:"erkek",look:"Sarışın",look_en:"Blonde",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165801_c60a6e6b-bbe3-443a-aeb0-d1dffac744e4.png",hair:"medium blonde hair, blue-green eyes, fair skin with subtle tan"},
+  {id:"m3",name:"Kemal",type:"erkek",look:"Koyu Esmer",look_en:"Very Dark",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_165802_f8f4e0e9-9f45-4a95-a4a3-cae248113b13.png",hair:"short dark black hair, full beard, rich warm brown skin"},
+  {id:"m4",name:"Kenzo",type:"erkek",look:"Çekik",look_en:"Asian",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_170013_4b18f5e1-6a21-4791-8948-e83b120be8d6.png",hair:"short neat black hair, sharp features, smooth fair skin"},
+  {id:"m5",name:"Tarık",type:"erkek",look:"Kumral",look_en:"Brown Hair",img:"https://d8j0ntlcm91z4.cloudfront.net/user_31WEu83q50kx1UROHD3LkfPgsTf/hf_20260519_170012_e10195f7-0a51-4ce1-a14c-8d5c065ca1cd.png",hair:"short dark brown hair, light stubble, medium olive skin"}
+];
+
+const BEDENLER=[
+  {id:"b1",icon:"🧍‍♀️",label:"İnce",label_en:"Slim",desc:"İnce · Orta boy",desc_en:"Slim · Medium",body:"slim elegant figure, medium height"},
+  {id:"b2",icon:"💪",label:"Atletik",label_en:"Athletic",desc:"Atletik · Uzun",desc_en:"Athletic · Tall",body:"athletic toned figure, tall"},
+  {id:"b3",icon:"🌸",label:"Dolgun",label_en:"Curvy",desc:"Dolgun · Orta",desc_en:"Curvy · Medium",body:"curvy voluptuous figure, full hourglass silhouette"},
+  {id:"b4",icon:"🌱",label:"Petite",label_en:"Petite",desc:"Küçük · Kısa",desc_en:"Petite · Short",body:"petite slim figure, short height"},
+  {id:"b5",icon:"🏋️",label:"İri Yapılı",label_en:"Broad",desc:"Geniş · Uzun",desc_en:"Broad · Tall",body:"broad shouldered muscular figure, tall"},
+  {id:"b6",icon:"🌺",label:"Büyük Beden",label_en:"Plus Size",desc:"Büyük beden",desc_en:"Plus Size",body:"plus size full figure, soft curves"}
+];
+
+let lang="tr",selCharId=null,selBedenId=null,curFilter="all",lastUrls=[];
+const UP={g:[]};
+const SESSION={charId:null,bedenId:null,history:[]};
+let qty=1;
+
+/* ══ Seçenekleri doldur ══ */
+function fillSelects(){
+  ["mekan","poz","sac","makyaj","isik"].forEach(type=>{
+    const sel=document.getElementById("sel-"+type);
+    sel.innerHTML="";
+    OPTIONS[type].forEach(o=>{
+      const opt=document.createElement("option");
+      opt.value=o.v;
+      opt.textContent=o.tr; // Her zaman Türkçe göster
+      sel.appendChild(opt);
+    });
+  });
+  // custom mekan placeholder
+  const cm=document.getElementById("custom-mekan");
+  cm.placeholder=t("phMekan");
+}
+
+function getOptionEn(type,val){
+  const found=OPTIONS[type].find(o=>o.v===val);
+  return found?found.en:"";
+}
+
+/* ══ Lang ══ */
+function chooseLang(l){lang=l;document.getElementById("ls").style.display="none";document.getElementById("app").classList.add("v");applyLang();}
+function switchLang(){lang=lang==="tr"?"en":"tr";applyLang();}
+function t(k){return S[lang][k]||k;}
+function applyLang(){
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=S[lang][el.dataset.i];if(v!==undefined)el.textContent=v;});
+  document.querySelectorAll("[data-i-f]").forEach(el=>{const v=S[lang][el.dataset.iF];if(v)el.textContent=v;});
+  document.querySelectorAll("[data-i-o]").forEach(el=>{const v=S[lang][el.dataset.iO];if(v)el.textContent=v;});
+  document.querySelectorAll("[data-i-ph]").forEach(el=>{const v=S[lang][el.dataset.iPh];if(v)el.placeholder=v;});
+  document.getElementById("extra-prompt").placeholder=t("phPrompt");
+  document.getElementById("lsb").textContent=t("langSw");
+  document.documentElement.lang=lang;
+  fillSelects();
+  buildCharGrid(curFilter);buildBedenGrid();
+}
+
+/* ══ Grids ══ */
+function buildCharGrid(filter){
+  curFilter=filter;
+  const g=document.getElementById("char-grid");g.innerHTML="";
+  (filter==="all"?CHARS:CHARS.filter(c=>c.type===filter)).forEach(ch=>{
+    const lookLabel=lang==="en"?(ch.look_en||ch.look):ch.look;
+    const c=document.createElement("div");
+    c.className="cc"+(selCharId===ch.id?" sel":"");c.dataset.id=ch.id;
+    c.innerHTML=`<div class="cc-wrap"><img src="${ch.img}" alt="${ch.name}" loading="lazy"/><div class="cc-look">${lookLabel}</div><div class="cc-chk">✓</div></div><div class="cc-name">${ch.name}</div>`;
+    c.addEventListener("click",()=>{selCharId=ch.id;SESSION.charId=ch.id;document.querySelectorAll(".cc").forEach(x=>x.classList.toggle("sel",x.dataset.id===ch.id));document.getElementById("bs2").disabled=false;});
+    g.appendChild(c);
+  });
+}
+document.getElementById("fr1").addEventListener("click",e=>{const b=e.target.closest(".fb");if(!b)return;document.querySelectorAll("#fr1 .fb").forEach(x=>x.classList.remove("active"));b.classList.add("active");buildCharGrid(b.dataset.f);});
+
+function buildBedenGrid(){
+  const g=document.getElementById("beden-grid");g.innerHTML="";
+  BEDENLER.forEach(bd=>{
+    const label=lang==="en"?bd.label_en:bd.label;
+    const desc=lang==="en"?bd.desc_en:bd.desc;
+    const c=document.createElement("div");
+    c.className="bc"+(selBedenId===bd.id?" sel":"");c.dataset.id=bd.id;
+    c.innerHTML=`<div class="bc-icon">${bd.icon}</div><div class="bc-label">${label}</div><div class="bc-desc">${desc}</div><div class="bc-chk">✓</div>`;
+    c.addEventListener("click",()=>{selBedenId=bd.id;SESSION.bedenId=bd.id;document.querySelectorAll(".bc").forEach(x=>x.classList.toggle("sel",x.dataset.id===bd.id));document.getElementById("bs3").disabled=false;});
+    g.appendChild(c);
+  });
+}
+
+/* ══ Init ══ */
+applyLang();
+
+document.getElementById("sel-mekan").addEventListener("change",function(){
+  document.getElementById("custom-mekan").style.display=this.value==="custom"?"block":"none";
+});
+function changeQty(d){qty=Math.max(1,Math.min(4,qty+d));document.getElementById("qv").textContent=qty;}
+
+/* ══ Upload ══ */
+// Kıyafet tipi seçimi
+let selGarmentType = "upper_body";
+document.getElementById("garment-type-row").addEventListener("click", e => {
+  const b = e.target.closest(".fb");
+  if (!b) return;
+  selGarmentType = b.dataset.gt;
+  document.querySelectorAll("#garment-type-row .fb").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+});
+
+function setupZone(){
+  const zone=document.getElementById("zone-g"),inp=document.getElementById("fg");
+  inp.addEventListener("change",e=>{Array.from(e.target.files).forEach(f=>addFile(f));e.target.value="";});
+  zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("do");});
+  zone.addEventListener("dragleave",()=>zone.classList.remove("do"));
+  zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("do");Array.from(e.dataTransfer.files).forEach(f=>addFile(f));});
+}
+function addFile(file){
+  if(file.size>10*1024*1024){showToast(t("errFile"));return;}
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){showToast(t("errType"));return;}
+  const r=new FileReader();
+  r.onload=ev=>{UP.g.push({file,dataURL:ev.target.result,name:file.name});renderItems();updateGenBtn();};
+  r.readAsDataURL(file);
+}
+function removeFile(idx){UP.g.splice(idx,1);renderItems();updateGenBtn();}
+function renderItems(){
+  const c=document.getElementById("items-g"),am=document.getElementById("amb-g"),
+    badge=document.getElementById("cnt-g"),zone=document.getElementById("zone-g"),list=UP.g;
+  c.innerHTML="";
+  list.forEach((item,idx)=>{
+    const el=document.createElement("div");el.className="uitem";
+    el.innerHTML=`<img class="uth" src="${item.dataURL}" alt="${item.name}"/><div class="uinf"><div class="uname">${item.name}</div><div class="umeta">${(item.file.size/1024).toFixed(0)} KB</div></div><button class="urm">×</button>`;
+    el.querySelector(".urm").addEventListener("click",()=>removeFile(idx));
+    c.appendChild(el);
+  });
+  if(list.length>0){zone.style.display="none";am.style.display="flex";badge.textContent=list.length;badge.style.display="inline-flex";}
+  else{zone.style.display="block";am.style.display="none";badge.style.display="none";}
+}
+function updateGenBtn(){document.getElementById("bs4").disabled=UP.g.length===0;}
+setupZone();
+
+/* ══ Navigation ══ */
+document.getElementById("bs2").addEventListener("click",()=>goTo(2));
+document.getElementById("bs3").addEventListener("click",()=>goTo(3));
+document.getElementById("bs4").addEventListener("click",()=>goTo(4));
+
+function goTo(n){
+  if(n===2&&!selCharId){showToast(t("errNoChar"));return;}
+  if(n===3&&!selBedenId){showToast(t("errNoBeden"));return;}
+  if(n===4&&UP.g.length===0){showToast(t("errNoG"));return;}
+  document.querySelectorAll(".panel").forEach((p,i)=>p.classList.toggle("active",i+1===n));
+  document.querySelectorAll(".si").forEach((s,i)=>{const sn=i+1;s.classList.remove("active","done");if(sn<n)s.classList.add("done");else if(sn===n)s.classList.add("active");});
+  if(n===2){const ch=CHARS.find(c=>c.id===selCharId);document.getElementById("prev-char-img").src=ch.img;document.getElementById("prev-char-name").textContent=ch.name;document.getElementById("prev-char-look").textContent=lang==="en"?ch.look_en:ch.look;buildBedenGrid();}
+  if(n===3){
+    const ch=CHARS.find(c=>c.id===selCharId);const bd=BEDENLER.find(b=>b.id===selBedenId);
+    document.getElementById("prev-full-img").src=ch.img;
+    document.getElementById("prev-full-name").textContent=ch.name+" — "+(lang==="en"?ch.look_en:ch.look);
+    document.getElementById("prev-full-beden").textContent=lang==="en"?bd.label_en:bd.label;
+  }
+  if(n===4)startGen();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function updateSbar(){
+  const ch=CHARS.find(c=>c.id===selCharId);const bd=BEDENLER.find(b=>b.id===selBedenId);
+  if(!ch)return;
+  document.getElementById("sbar").classList.add("v");
+  document.getElementById("sb-img").src=ch.img;
+  document.getElementById("sb-name").textContent=ch.name;
+  const tags=document.getElementById("sb-tags");tags.innerHTML="";
+  if(bd){const tg=document.createElement("span");tg.className="sb-tag";tg.textContent="👤 "+(lang==="en"?bd.label_en:bd.label);tags.appendChild(tg);}
+  const mekanVal=document.getElementById("sel-mekan").value;
+  const mekanOpt=OPTIONS.mekan.find(o=>o.v===mekanVal);
+  if(mekanOpt){const tg=document.createElement("span");tg.className="sb-tag";tg.textContent="📍 "+mekanOpt.tr.split("/")[0].trim().slice(0,18);tags.appendChild(tg);}
+  if(SESSION.history.length>0){const tg=document.createElement("span");tg.className="sb-tag";tg.textContent="📸 "+SESSION.history.length;tags.appendChild(tg);}
+}
+
+/* ══ Scene prompt — İngilizce AI direktifi ══ */
+function buildScenePrompt(ch,bd){
+  const mekanVal=document.getElementById("sel-mekan").value;
+  const mekanEn=mekanVal==="custom"
+    ?(document.getElementById("custom-mekan").value.trim()||"neutral indoor setting")
+    :getOptionEn("mekan",mekanVal);
+  const pozEn=getOptionEn("poz",document.getElementById("sel-poz").value);
+  const sacEn=getOptionEn("sac",document.getElementById("sel-sac").value);
+  const makyajEn=getOptionEn("makyaj",document.getElementById("sel-makyaj").value);
+  const isikEn=getOptionEn("isik",document.getElementById("sel-isik").value);
+  const extra=document.getElementById("extra-prompt").value.trim();
+
+  let s="";
+  s+=`Character: ${ch.hair}, ${bd.body}. `;
+  s+=`Environment / Scene: ${mekanEn}. `;
+  s+=`Pose & Body Language: ${pozEn}. `;
+  s+=`Hair: ${sacEn}. `;
+  s+=`Makeup: ${makyajEn}. `;
+  s+=`Lighting: ${isikEn}. `;
+  s+=`Skin & Texture Realism: visible pores, peach fuzz, natural oil sheen, realistic under-eye texture, authentic skin tone variation, no skin smoothing, no airbrushing, realistic fabric wrinkles and folds. `;
+  s+=`Final Vibe: ultra-realistic lifestyle photography, intimate influencer aesthetic. `;
+  if(extra)s+=`Additional: ${extra}. `;
+  return s;
+}
+
+/* ══ Generation ══ */
+function setStep(n){["ps1","ps2","ps3","ps4"].forEach((id,i)=>{const el=document.getElementById(id);el.classList.remove("active","done");if(i+1<n)el.classList.add("done");else if(i+1===n)el.classList.add("active");});}
+
+async function startGen(){
+  const proc=document.getElementById("proc"),res=document.getElementById("res"),err=document.getElementById("err");
+  proc.classList.add("v");res.style.display="none";err.classList.remove("v");err.innerHTML="";lastUrls=[];
+  setStep(1);
+  const ch=CHARS.find(c=>c.id===selCharId);
+  const bd=BEDENLER.find(b=>b.id===selBedenId);
+  const scenePrompt=buildScenePrompt(ch,bd);
+  const aspect=document.getElementById("sel-aspect").value;
+  updateSbar();setStep(2);
+  try{
+    const promises=[];
+    for(let i=0;i<qty;i++){
+      promises.push(fetch("/functions/generate",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({avatar_img:ch.img,garment_imgs:UP.g.map(g=>g.dataURL),scene_prompt:scenePrompt,aspect_ratio:aspect,garment_type:selGarmentType,seed:Math.floor(Math.random()*99999)+i*1000})
+      }).then(r=>r.json()));
+    }
+    const submits=await Promise.all(promises);
+    const jobIds=submits.map(r=>{if(!r.job_id)throw new Error(r.error||t("errApi"));return r.job_id;});
+    setStep(3);
+    const resultUrls=await Promise.all(jobIds.map(jid=>pollJob(jid)));
+    lastUrls=resultUrls;setStep(4);
+    await new Promise(r=>setTimeout(r,400));
+    SESSION.history.push({charImg:ch.img,charName:ch.name,garments:UP.g.map(g=>g.dataURL),resultUrls,time:new Date().toLocaleTimeString()});
+    updateSbar();showResults(ch,resultUrls);
+  }catch(e){
+    proc.classList.remove("v");
+    err.innerHTML=`${e.message||t("errApi")}<br><br><button onclick="goTo(3)" style="margin-top:8px;padding:8px 14px;background:#2A2A2A;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px">← Geri Dön</button>`;
+    err.classList.add("v");
+  }
+}
+
+async function pollJob(jobId,max=100){
+  for(let i=0;i<max;i++){
+    await new Promise(r=>setTimeout(r,3000));
+    const res=await fetch(`/functions/status?job_id=${jobId}`);
+    const data=await res.json();
+    if(data.status==="completed"&&data.result_url)return data.result_url;
+    if(data.status==="failed"||data.status==="error")throw new Error(data.error||t("errApi"));
+  }
+  throw new Error(lang==="tr"?"Zaman aşımı, tekrar dene":"Timeout, please try again");
+}
+
+function showResults(ch,urls){
+  const proc=document.getElementById("proc"),res=document.getElementById("res"),grid=document.getElementById("rg");
+  grid.innerHTML="";
+  const ac=document.createElement("div");ac.className="rc";ac.innerHTML=`<img src="${ch.img}" alt="${ch.name}"/><div class="rl">Model — ${ch.name}</div>`;grid.appendChild(ac);
+  UP.g.forEach((g,i)=>{const c=document.createElement("div");c.className="rc";c.innerHTML=`<img src="${g.dataURL}" alt="garment"/><div class="rl">${t("lblGarment")} ${UP.g.length>1?i+1:""}</div>`;grid.appendChild(c);});
+  urls.forEach((url,i)=>{
+    const c=document.createElement("div");c.className="rc hl";
+    c.innerHTML=`<img src="${url}" alt="result"/><button class="dl" onclick="dlImg('${url}',${i+1})">↓</button><div class="rl">${t("lblResult")} ${urls.length>1?i+1:""}</div>`;
+    grid.appendChild(c);
+  });
+  renderHistory();proc.classList.remove("v");res.style.display="block";
+}
+
+function renderHistory(){
+  const sec=document.getElementById("hist-sec"),list=document.getElementById("hist-list");
+  if(SESSION.history.length===0){sec.style.display="none";return;}
+  sec.style.display="block";list.innerHTML="";
+  [...SESSION.history].reverse().forEach(h=>{
+    const el=document.createElement("div");el.className="hi";
+    el.innerHTML=`<img class="hth" src="${h.resultUrls[0]}" alt=""/><div class="hin"><strong>${h.charName} · ${h.garments.length} kıyafet</strong><span>${h.time}</span></div><span class="hbg">${h.resultUrls.length}</span>`;
+    list.appendChild(el);
+  });
+}
+
+function reuseSession(){UP.g=[];renderItems();document.getElementById("bs4").disabled=true;goTo(3);}
+function resetSession(){
+  selCharId=null;selBedenId=null;UP.g=[];SESSION.history=[];qty=1;lastUrls=[];
+  renderItems();document.getElementById("bs2").disabled=true;document.getElementById("bs3").disabled=true;document.getElementById("bs4").disabled=true;
+  document.getElementById("proc").classList.remove("v");document.getElementById("res").style.display="none";
+  document.getElementById("err").classList.remove("v");document.getElementById("sbar").classList.remove("v");
+  document.getElementById("qv").textContent="1";buildCharGrid(curFilter);buildBedenGrid();goTo(1);
+}
+function dlImg(url,n){fetch(url).then(r=>r.blob()).then(blob=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`gorsel-${n}.jpg`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}).catch(()=>{const a=document.createElement("a");a.href=url;a.download=`gorsel-${n}.jpg`;a.click();});}
+function downloadAll(){lastUrls.forEach((url,i)=>dlImg(url,i+1));}
+function showToast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2800);}
+</script>
+</body>
+</html>
+
